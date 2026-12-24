@@ -13,7 +13,13 @@ import java.util.UUID;
 @Service
 public class JwtService {
   private final SecretKey key;
-  public JwtService(@Value("${app.jwt-secret}") String secret) { this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8)); }
+  private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(JwtService.class);
+  public JwtService(@Value("${app.jwt-secret}") String secret) {
+    // the default in application.yml is public on GitHub: anyone could forge sign-ins with it
+    if (secret.startsWith("change-me"))
+      log.warn("JWT_SECRET is not set: sign-in tokens use the public default secret. Set JWT_SECRET before going live.");
+    this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+  }
   public String create(User u) {
     return Jwts.builder().subject(u.getId().toString()).claim("role", u.getRole().name()).claim("name", u.getName())
       .issuedAt(new Date()).expiration(new Date(System.currentTimeMillis() + 7L * 24 * 3600 * 1000)).signWith(key).compact();
