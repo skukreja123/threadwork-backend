@@ -26,6 +26,7 @@ public class OrderService {
     for (String side : List.of("front", "back"))
       if (r.designs().stream().filter(d -> side.equals(d.side())).count() > MAX_PER_SIDE)
         throw new ApiException(HttpStatus.BAD_REQUEST, "At most " + MAX_PER_SIDE + " pictures per side");
+    checkSizes(r.size(), r.qty());
     int embroidered = (int) r.designs().stream().filter(d -> "embroidery".equals(d.method())).count();
     int unit = p.getPrice() + ("full".equals(r.sleeve()) && p.isSleeves() ? FULL_SLEEVE_EXTRA : 0) + embroidered * EMBROIDERY_EXTRA;
 
@@ -51,6 +52,30 @@ public class OrderService {
     CustomerOrder o = orders.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Order not found"));
     o.setStatus(status);
     return OrderView.from(o);
+  }
+  private static final java.util.Set<String> SIZES = java.util.Set.of("XS", "S", "M", "L", "XL", "XXL", "3XL");
+  /**
+   * The size is one size ("M") for the whole quantity, or a mix written as "S:2, M:5" whose counts must add up to
+   * the quantity, so the workshop knows exactly what to cut.
+   */
+  static void checkSizes(String size, int qty) {
+    String s = size.trim();
+    if (!s.contains(":")) {
+      if (!SIZES.contains(s)) throw new ApiException(HttpStatus.BAD_REQUEST, "Unknown size: " + s);
+      return;
+    }
+    int total = 0;
+    java.util.Set<String> seen = new java.util.HashSet<>();
+    for (String part : s.split(",")) {
+      String[] kv = part.trim().split(":");
+      if (kv.length != 2 || !SIZES.contains(kv[0].trim()) || !seen.add(kv[0].trim()))
+        throw new ApiException(HttpStatus.BAD_REQUEST, "Sizes must look like S:2, M:5");
+      int n;
+      try { n = Integer.parseInt(kv[1].trim()); } catch (NumberFormatException e) { n = -1; }
+      if (n < 1) throw new ApiException(HttpStatus.BAD_REQUEST, "Each size needs at least one piece");
+      total += n;
+    }
+    if (total != qty) throw new ApiException(HttpStatus.BAD_REQUEST, "The pieces per size add up to " + total + ", not " + qty);
   }
   private String newCode() {
     String code;
