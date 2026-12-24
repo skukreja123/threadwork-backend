@@ -21,8 +21,8 @@ public final class OrderDtos {
     @NotNull @Pattern(regexp = "print|embroidery") String method, @NotNull Float x, @NotNull Float y, @NotNull @Positive Float size,
     @NotBlank String imageUrl, String previewUrl, Float photoX, Float photoY) {}
   public record CreateOrderRequest(@NotNull UUID productId, @NotBlank String color, @NotNull @Pattern(regexp = "short|full") String sleeve,
-    @NotBlank String size, @Min(1) @Max(100) int qty, @NotNull @Valid CustomerInfo customer,
-    @NotEmpty @Size(max = 2, message = "at most one design per side") @Valid List<DesignRequest> designs) {}
+    @NotBlank @Size(max = 80) String size, @Min(1) @Max(500) int qty, @NotNull @Valid CustomerInfo customer,
+    @NotEmpty @Size(max = 12, message = "at most 6 pictures per side") @Valid List<DesignRequest> designs) {}
   public record CreateOrderResponse(String code, int total) {}
   public record StatusRequest(@NotNull @Pattern(regexp = "new|in_production|shipped|delivered|cancelled") String status) {}
 

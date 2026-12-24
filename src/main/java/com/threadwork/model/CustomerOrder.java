@@ -27,5 +27,5 @@ public class CustomerOrder {
   @Column(name = "customer_address", nullable = false) private String customerAddress;
   @Column(name = "customer_note") private String customerNote;
   @Column(name = "created_at", insertable = false, updatable = false) private Instant createdAt;
-  @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true) private List<OrderDesign> designs = new ArrayList<>();
+  @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true) @OrderBy("position ASC") private List<OrderDesign> designs = new ArrayList<>();
 }

@@ -18,4 +18,5 @@ public class OrderDesign {
   @Column(name = "preview_url") private String previewUrl;
   @Column(name = "photo_x") private Float photoX;
   @Column(name = "photo_y") private Float photoY;
+  @Column(nullable = false) private int position;   // layer order on its side, bottom to top
 }
