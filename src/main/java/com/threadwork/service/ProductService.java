@@ -20,7 +20,7 @@ public class ProductService {
   private Product find(UUID id) { return products.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Product not found")); }
   private void apply(Product p, ProductRequest r) {
     p.setName(r.name().trim()); p.setSection(r.section()); p.setBase(r.base()); p.setPrice(r.price()); p.setColor(r.color());
-    p.setSleeves(r.sleeves() && !r.base().equals("hoodie") && !r.base().equals("wtop"));   // hoodie and women's top have fixed sleeves
+    p.setSleeves(r.sleeves() && !r.base().equals("hoodie"));   // the hoodie always has full sleeves
     p.setActive(r.active() == null || r.active());
     p.setImageUrl(uploadPath(r.imageUrl()));
     p.setBackImageUrl(uploadPath(r.backImageUrl()));

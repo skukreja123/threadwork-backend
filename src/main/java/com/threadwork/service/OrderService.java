@@ -27,6 +27,11 @@ public class OrderService {
       if (r.designs().stream().filter(d -> side.equals(d.side())).count() > MAX_PER_SIDE)
         throw new ApiException(HttpStatus.BAD_REQUEST, "At most " + MAX_PER_SIDE + " pictures per side");
     checkSizes(r.size(), r.qty());
+    // sleeveless is made only as a t-shirt or a women's top; full sleeves only where the product offers them
+    if ("none".equals(r.sleeve()) && !List.of("tee", "wtop").contains(p.getBase()))
+      throw new ApiException(HttpStatus.BAD_REQUEST, "This product is not made sleeveless");
+    if ("full".equals(r.sleeve()) && !p.isSleeves() && !"hoodie".equals(p.getBase()))
+      throw new ApiException(HttpStatus.BAD_REQUEST, "This product is not made with full sleeves");
     int embroidered = (int) r.designs().stream().filter(d -> "embroidery".equals(d.method())).count();
     int unit = p.getPrice() + ("full".equals(r.sleeve()) && p.isSleeves() ? FULL_SLEEVE_EXTRA : 0) + embroidered * EMBROIDERY_EXTRA;
 

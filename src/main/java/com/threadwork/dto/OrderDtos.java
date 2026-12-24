@@ -20,7 +20,7 @@ public final class OrderDtos {
   public record DesignRequest(@NotNull @Pattern(regexp = "front|back") String side, @NotBlank String zone,
     @NotNull @Pattern(regexp = "print|embroidery") String method, @NotNull Float x, @NotNull Float y, @NotNull @Positive Float size,
     @NotBlank String imageUrl, String previewUrl, Float photoX, Float photoY) {}
-  public record CreateOrderRequest(@NotNull UUID productId, @NotBlank String color, @NotNull @Pattern(regexp = "short|full") String sleeve,
+  public record CreateOrderRequest(@NotNull UUID productId, @NotBlank String color, @NotNull @Pattern(regexp = "none|short|full") String sleeve,
     @NotBlank @Size(max = 80) String size, @Min(1) @Max(500) int qty, @NotNull @Valid CustomerInfo customer,
     @NotEmpty @Size(max = 12, message = "at most 6 pictures per side") @Valid List<DesignRequest> designs) {}
   public record CreateOrderResponse(String code, int total) {}
