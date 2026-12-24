@@ -16,15 +16,16 @@ import java.util.concurrent.ThreadLocalRandom;
 @Service @RequiredArgsConstructor
 public class OrderService {
   private static final int FULL_SLEEVE_EXTRA = 300, EMBROIDERY_EXTRA = 400;
-  private static final int DESIGN_MAX_BYTES = 8 * 1024 * 1024;
+  private static final int DESIGN_MAX_BYTES = 8 * 1024 * 1024, MAX_PER_SIDE = 6;
   private final CustomerOrderRepository orders; private final ProductRepository products; private final FileStorageService storage;
 
   /** The price is always recalculated here. The browser's total is never trusted. */
   @Transactional public CreateOrderResponse create(UUID userId, CreateOrderRequest r) {
     Product p = products.findById(r.productId()).filter(Product::isActive)
       .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "This product is not available"));
-    if (r.designs().stream().map(DesignRequest::side).distinct().count() != r.designs().size())
-      throw new ApiException(HttpStatus.BAD_REQUEST, "Only one design per side");
+    for (String side : List.of("front", "back"))
+      if (r.designs().stream().filter(d -> side.equals(d.side())).count() > MAX_PER_SIDE)
+        throw new ApiException(HttpStatus.BAD_REQUEST, "At most " + MAX_PER_SIDE + " pictures per side");
     int embroidered = (int) r.designs().stream().filter(d -> "embroidery".equals(d.method())).count();
     int unit = p.getPrice() + ("full".equals(r.sleeve()) && p.isSleeves() ? FULL_SLEEVE_EXTRA : 0) + embroidered * EMBROIDERY_EXTRA;
 
@@ -33,8 +34,10 @@ public class OrderService {
     o.setColor(r.color()); o.setSleeve(r.sleeve()); o.setSize(r.size()); o.setQty(r.qty()); o.setTotal(unit * r.qty());
     o.setCustomerName(r.customer().name().trim()); o.setCustomerPhone(r.customer().phone().trim());
     o.setCustomerAddress(r.customer().address().trim()); o.setCustomerNote(r.customer().note());
+    int position = 0;   // the order pictures were layered in, bottom to top
     for (DesignRequest d : r.designs()) {
       OrderDesign od = new OrderDesign();
+      od.setPosition(position++);
       od.setOrder(o); od.setSide(d.side()); od.setZone(d.zone()); od.setMethod(d.method());
       od.setX(d.x()); od.setY(d.y()); od.setSize(d.size()); od.setImageUrl(storage.orderImage(d.imageUrl(), DESIGN_MAX_BYTES)); od.setPreviewUrl(storage.orderImage(d.previewUrl(), DESIGN_MAX_BYTES)); od.setPhotoX(d.photoX()); od.setPhotoY(d.photoY());
       o.getDesigns().add(od);

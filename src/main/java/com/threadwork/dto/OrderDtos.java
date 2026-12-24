@@ -22,7 +22,7 @@ public final class OrderDtos {
     @NotBlank String imageUrl, String previewUrl, Float photoX, Float photoY) {}
   public record CreateOrderRequest(@NotNull UUID productId, @NotBlank String color, @NotNull @Pattern(regexp = "short|full") String sleeve,
     @NotBlank String size, @Min(1) @Max(100) int qty, @NotNull @Valid CustomerInfo customer,
-    @NotEmpty @Size(max = 2, message = "at most one design per side") @Valid List<DesignRequest> designs) {}
+    @NotEmpty @Size(max = 12, message = "at most 6 pictures per side") @Valid List<DesignRequest> designs) {}
   public record CreateOrderResponse(String code, int total) {}
   public record StatusRequest(@NotNull @Pattern(regexp = "new|in_production|shipped|delivered|cancelled") String status) {}
 
