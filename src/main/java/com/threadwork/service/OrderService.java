@@ -16,7 +16,8 @@ import java.util.concurrent.ThreadLocalRandom;
 @Service @RequiredArgsConstructor
 public class OrderService {
   private static final int FULL_SLEEVE_EXTRA = 300, EMBROIDERY_EXTRA = 400;
-  private final CustomerOrderRepository orders; private final ProductRepository products;
+  private static final int DESIGN_MAX_BYTES = 8 * 1024 * 1024;
+  private final CustomerOrderRepository orders; private final ProductRepository products; private final FileStorageService storage;
 
   /** The price is always recalculated here. The browser's total is never trusted. */
   @Transactional public CreateOrderResponse create(UUID userId, CreateOrderRequest r) {
@@ -35,7 +36,7 @@ public class OrderService {
     for (DesignRequest d : r.designs()) {
       OrderDesign od = new OrderDesign();
       od.setOrder(o); od.setSide(d.side()); od.setZone(d.zone()); od.setMethod(d.method());
-      od.setX(d.x()); od.setY(d.y()); od.setSize(d.size()); od.setImageUrl(d.imageUrl()); od.setPreviewUrl(d.previewUrl()); od.setPhotoX(d.photoX()); od.setPhotoY(d.photoY());
+      od.setX(d.x()); od.setY(d.y()); od.setSize(d.size()); od.setImageUrl(storage.orderImage(d.imageUrl(), DESIGN_MAX_BYTES)); od.setPreviewUrl(storage.orderImage(d.previewUrl(), DESIGN_MAX_BYTES)); od.setPhotoX(d.photoX()); od.setPhotoY(d.photoY());
       o.getDesigns().add(od);
     }
     orders.save(o);
