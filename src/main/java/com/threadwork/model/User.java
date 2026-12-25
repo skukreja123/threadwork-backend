@@ -10,7 +10,8 @@ public class User {
   @Id @GeneratedValue(strategy = GenerationType.UUID) private UUID id;
   @Column(nullable = false) private String name;
   @Column(nullable = false, unique = true) private String email;
-  @Column(name = "password_hash", nullable = false) private String passwordHash;
+  @Column(name = "password_hash") private String passwordHash;   // empty for accounts made with Google
+  @Column(name = "google_sub", unique = true) private String googleSub;   // the Google account they sign in with
   @Enumerated(EnumType.STRING) @Column(nullable = false) private Role role = Role.customer;
   @Column(nullable = false) private String plan = "free";
   @Column(name = "ai_used", nullable = false) private int aiUsed;

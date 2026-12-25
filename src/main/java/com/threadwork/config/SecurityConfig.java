@@ -30,7 +30,7 @@ public class SecurityConfig {
       .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
       .authorizeHttpRequests(a -> a
         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-        .requestMatchers("/api/auth/login", "/api/auth/signup").permitAll()   // public
+        .requestMatchers("/api/auth/login", "/api/auth/signup", "/api/auth/google").permitAll()   // public
         .requestMatchers(HttpMethod.GET, "/api/products").permitAll()         // public shop
         .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()           // product photos
         .requestMatchers(HttpMethod.POST, "/api/messages").permitAll()        // contact form

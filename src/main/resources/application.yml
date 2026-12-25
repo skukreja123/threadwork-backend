@@ -24,5 +24,7 @@ app:
   cf-account-id: ${CF_ACCOUNT_ID:}
   cf-api-token: ${CF_API_TOKEN:}
   cf-image-model: ${CF_IMAGE_MODEL:@cf/black-forest-labs/flux-1-schnell}
+  # Sign in with Google: the OAuth client ID from Google Cloud (it is not a secret, but keep it in .env with the rest)
+  google-client-id: ${GOOGLE_CLIENT_ID:}
   admin-email: ${ADMIN_EMAIL:}
   admin-password: ${ADMIN_PASSWORD:}
