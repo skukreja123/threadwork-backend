@@ -59,7 +59,7 @@ public class DesignService {
   /** A published design for anyone; otherwise only its owner and admins. */
   @Transactional(readOnly = true) public DesignView get(UUID id, AuthUser u) {
     SavedDesign d = find(id);
-    boolean open = "published".equals(d.getStatus()) || (u != null && (d.getUserId().equals(u.id()) || admin(u)));
+    boolean open = "published".equals(d.getStatus()) || d.isShared() || (u != null && (d.getUserId().equals(u.id()) || admin(u)));
     if (!open) throw new ApiException(HttpStatus.NOT_FOUND, "That design no longer exists");
     return view(d, u);
   }
@@ -93,6 +93,12 @@ public class DesignService {
     d.setCategory(r.category());
     d.setStatus(shop(u) ? "published" : "pending");
     d.setUpdatedAt(Instant.now());
+    return view(designs.save(d), u);
+  }
+  /** Lets anyone with the link open the design (and see its picture in a link preview), by its owner. */
+  @Transactional public DesignView shareLink(UUID id, AuthUser u) {
+    SavedDesign d = owned(id, u);
+    d.setShared(true);
     return view(designs.save(d), u);
   }
   /** Takes a design out of the gallery (back to private), by its owner. */

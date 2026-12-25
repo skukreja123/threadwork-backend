@@ -21,6 +21,7 @@ public class DesignController {
   @PutMapping("/designs/{id}") public DesignView update(@PathVariable UUID id, @Valid @RequestBody SaveDesignRequest r, @AuthenticationPrincipal AuthUser u) { return service.update(id, r, u); }
   @DeleteMapping("/designs/{id}") public void delete(@PathVariable UUID id, @AuthenticationPrincipal AuthUser u) { service.delete(id, u); }
   @PostMapping("/designs/{id}/publish") public DesignView publish(@PathVariable UUID id, @Valid @RequestBody PublishRequest r, @AuthenticationPrincipal AuthUser u) { return service.publish(id, r, u); }
+  @PostMapping("/designs/{id}/share-link") public DesignView shareLink(@PathVariable UUID id, @AuthenticationPrincipal AuthUser u) { return service.shareLink(id, u); }
   @PostMapping("/designs/{id}/unpublish") public DesignView unpublish(@PathVariable UUID id, @AuthenticationPrincipal AuthUser u) { return service.unpublish(id, u); }
   // admin: approve, reject, rename, recategorise
   @GetMapping("/admin/designs") public List<DesignView> forReview(@RequestParam(required = false) String status, @AuthenticationPrincipal AuthUser u) { return service.forReview(status, u); }

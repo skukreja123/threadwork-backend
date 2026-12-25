@@ -20,6 +20,7 @@ public class SavedDesign {
   @Column(nullable = false) private String status = "private";
   @Column(nullable = false) private boolean official;
   @Column(nullable = false) private int uses;
+  @Column(nullable = false) private boolean shared; // its owner shared it by link: anyone with the link may open it
   @Column(name = "created_at", insertable = false, updatable = false) private Instant createdAt;
   @Column(name = "updated_at", nullable = false) private Instant updatedAt = Instant.now();
 }
