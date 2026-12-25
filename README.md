@@ -68,3 +68,20 @@ mvn spring-boot:run
 
 Pictures are saved to the uploads folder and served at `/uploads/...`. A drawing that fails is not counted
 against the user's plan. Optional: `CF_IMAGE_MODEL` picks another Workers AI image model.
+
+## Sign in with Google
+Customers can log in or sign up with their Google account. The server checks every Google sign-in itself
+(Google's signature, our client ID, expiry, and that Google verified the email). A Google sign-in with the same
+email as an existing account logs into that account.
+
+1. Open the **Clients** page of the Google Cloud console: https://console.cloud.google.com/auth/clients
+   (create a project first if it asks, and fill in the app name and support email when it asks for branding).
+2. Select **Create client**, choose **Web application**.
+3. Under **Authorized JavaScript origins** add `http://localhost`, `http://localhost:5173`, and later your real
+   website address (for example `https://skthread.com`). No redirect URI is needed.
+4. Select **Create** and copy the **Client ID** (it ends in `.apps.googleusercontent.com`). No client secret is needed.
+5. Put the same Client ID in both places:
+   - backend `.env`: `GOOGLE_CLIENT_ID=...`
+   - frontend `.env`: `VITE_GOOGLE_CLIENT_ID=...`
+
+Leave them empty and the Google button simply doesn't show.

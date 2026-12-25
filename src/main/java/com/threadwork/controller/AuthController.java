@@ -11,5 +11,6 @@ public class AuthController {
   private final AuthService service;
   @PostMapping("/signup") public AuthResponse signup(@Valid @RequestBody SignupRequest r) { return service.signup(r); }
   @PostMapping("/login") public AuthResponse login(@Valid @RequestBody LoginRequest r) { return service.login(r); }
+  @PostMapping("/google") public AuthResponse google(@Valid @RequestBody GoogleRequest r) { return service.google(r); }
   @GetMapping("/me") public UserView me(@AuthenticationPrincipal AuthUser u) { return service.me(u.id()); }
 }

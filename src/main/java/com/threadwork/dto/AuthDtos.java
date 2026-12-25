@@ -9,6 +9,7 @@ public final class AuthDtos {
   private AuthDtos() {}
   public record SignupRequest(@NotBlank String name, @NotBlank @Email String email, @NotBlank @Size(min = 8, message = "must be at least 8 characters") String password) {}
   public record LoginRequest(@NotBlank String email, @NotBlank String password) {}
+  public record GoogleRequest(@NotBlank String credential) {}
   public record UserView(UUID id, String name, String email, Role role, String plan) {
     public static UserView from(User u) { return new UserView(u.getId(), u.getName(), u.getEmail(), u.getRole(), u.getPlan()); }
   }
