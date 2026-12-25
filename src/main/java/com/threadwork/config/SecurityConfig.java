@@ -37,6 +37,7 @@ public class SecurityConfig {
         .requestMatchers(HttpMethod.GET, "/api/designs/mine").authenticated()
         .requestMatchers(HttpMethod.GET, "/api/designs/*").permitAll()        // a design: the service checks who may see it
         .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()           // product photos
+        .requestMatchers(HttpMethod.GET, "/api/picks", "/picks/**").permitAll() // popular picks in the studio
         .requestMatchers(HttpMethod.POST, "/api/messages").permitAll()        // contact form
         .requestMatchers("/api/admin/orders/**").hasAnyRole("STAFF", "ADMIN") // staff and admin
         .requestMatchers("/api/admin/**").hasRole("ADMIN")                    // admin only
