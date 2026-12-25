@@ -119,6 +119,12 @@ public class DesignService {
     return view(designs.save(d), u);
   }
 
+  /**
+   * Deletes any design for good (admin). Orders placed from it keep their own copies of the pictures;
+   * their link to the design is cleared by the database (ON DELETE SET NULL).
+   */
+  @Transactional public void remove(UUID id) { designs.delete(find(id)); }
+
   /** Counts an order placed from a published design (the gallery's "most ordered"). */
   public void countUse(UUID id) { if (id != null) designs.countUse(id); }
 
