@@ -18,6 +18,7 @@ public class OrderService {
   private static final int FULL_SLEEVE_EXTRA = 300, EMBROIDERY_EXTRA = 400;
   private static final int DESIGN_MAX_BYTES = 8 * 1024 * 1024, MAX_PER_SIDE = 6;
   private final CustomerOrderRepository orders; private final ProductRepository products; private final FileStorageService storage;
+  private final com.threadwork.repository.SavedDesignRepository savedDesigns;
 
   /** The price is always recalculated here. The browser's total is never trusted. */
   @Transactional public CreateOrderResponse create(UUID userId, CreateOrderRequest r) {
@@ -50,7 +51,9 @@ public class OrderService {
       od.setX(d.x()); od.setY(d.y()); od.setSize(d.size()); od.setImageUrl(storage.orderImage(d.imageUrl(), DESIGN_MAX_BYTES)); od.setPreviewUrl(storage.orderImage(d.previewUrl(), DESIGN_MAX_BYTES)); od.setPhotoX(d.photoX()); od.setPhotoY(d.photoY());
       o.getDesigns().add(od);
     }
+    o.setDesignId(r.designId() != null && savedDesigns.existsById(r.designId()) ? r.designId() : null);
     orders.save(o);
+    if (o.getDesignId() != null) savedDesigns.countUse(o.getDesignId());   // the gallery shows the most ordered first
     return new CreateOrderResponse(o.getCode(), o.getTotal());
   }
   @Transactional(readOnly = true) public List<OrderView> mine(UUID userId) { return orders.findByUserIdOrderByCreatedAtDesc(userId).stream().map(OrderView::from).toList(); }

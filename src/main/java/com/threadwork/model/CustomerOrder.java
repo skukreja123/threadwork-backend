@@ -13,6 +13,7 @@ public class CustomerOrder {
   @Column(nullable = false, unique = true) private String code;
   @Column(name = "user_id") private UUID userId;
   @Column(name = "product_id") private UUID productId;
+  @Column(name = "design_id") private UUID designId;   // the gallery design it started from
   @Column(name = "product_name", nullable = false) private String productName;
   @Column(name = "product_base", nullable = false) private String productBase;
   @Column(name = "product_image_url") private String productImageUrl;
