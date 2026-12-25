@@ -31,6 +31,7 @@ public class SecurityConfig {
       .authorizeHttpRequests(a -> a
         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
         .requestMatchers("/api/auth/login", "/api/auth/signup", "/api/auth/google").permitAll()   // public
+        .requestMatchers(HttpMethod.GET, "/api/health").permitAll()           // health check for the host
         .requestMatchers(HttpMethod.GET, "/api/products").permitAll()         // public shop
         .requestMatchers(HttpMethod.GET, "/api/designs/gallery").permitAll()  // public gallery of ready designs
         .requestMatchers(HttpMethod.GET, "/api/designs/mine").authenticated()
@@ -52,7 +53,8 @@ public class SecurityConfig {
   @Bean PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(12); }
   @Bean CorsConfigurationSource corsConfigurationSource() {
     CorsConfiguration c = new CorsConfiguration();
-    c.setAllowedOrigins(List.of(corsOrigin)); c.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")); c.setAllowedHeaders(List.of("*"));
+    // one or more website addresses, separated by commas (for example the Vercel address and your own domain)
+    c.setAllowedOrigins(java.util.Arrays.stream(corsOrigin.split(",")).map(String::trim).filter(x -> !x.isEmpty()).toList()); c.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")); c.setAllowedHeaders(List.of("*"));
     UrlBasedCorsConfigurationSource s = new UrlBasedCorsConfigurationSource(); s.registerCorsConfiguration("/**", c); return s;
   }
 }
