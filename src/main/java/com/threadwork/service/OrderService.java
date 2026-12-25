@@ -87,9 +87,10 @@ public class OrderService {
     }
     if (total != qty) throw new ApiException(HttpStatus.BAD_REQUEST, "The pieces per size add up to " + total + ", not " + qty);
   }
+  /** A new order number, NQ- (Naqsh) and six digits. Orders from before the rename keep their TW- numbers. */
   private String newCode() {
     String code;
-    do { code = "TW-" + String.format("%06d", ThreadLocalRandom.current().nextInt(1_000_000)); } while (orders.existsByCode(code));
+    do { code = "NQ-" + String.format("%06d", ThreadLocalRandom.current().nextInt(1_000_000)); } while (orders.existsByCode(code));
     return code;
   }
 }
