@@ -1,4 +1,4 @@
-# Threadwork API (Spring Boot 3, Java 21, PostgreSQL)
+# Naqsh API (Spring Boot 3, Java 21, PostgreSQL)
 
 ## Run it
 ```bash
