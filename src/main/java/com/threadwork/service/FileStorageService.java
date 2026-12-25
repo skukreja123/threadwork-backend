@@ -31,6 +31,9 @@ public class FileStorageService {
   private final Path dir;
   private final String supabaseUrl, supabaseKey, bucket;
   private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+  /** Pictures in a folder on this computer only (used by tests). */
+  public FileStorageService(String uploadDir) throws IOException { this(uploadDir, "", "", "uploads"); }
+  @org.springframework.beans.factory.annotation.Autowired
   public FileStorageService(@Value("${app.upload-dir:uploads}") String uploadDir,
                             @Value("${app.supabase-url:}") String supabaseUrl,
                             @Value("${app.supabase-service-key:}") String supabaseKey,
