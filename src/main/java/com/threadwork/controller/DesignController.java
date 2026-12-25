@@ -25,4 +25,5 @@ public class DesignController {
   // admin: approve, reject, rename, recategorise
   @GetMapping("/admin/designs") public List<DesignView> forReview(@RequestParam(required = false) String status, @AuthenticationPrincipal AuthUser u) { return service.forReview(status, u); }
   @PatchMapping("/admin/designs/{id}") public DesignView review(@PathVariable UUID id, @Valid @RequestBody ReviewRequest r, @AuthenticationPrincipal AuthUser u) { return service.review(id, r, u); }
+  @DeleteMapping("/admin/designs/{id}") public void remove(@PathVariable UUID id) { service.remove(id); }
 }
