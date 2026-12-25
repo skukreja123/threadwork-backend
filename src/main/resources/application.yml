@@ -17,7 +17,12 @@ spring:
       max-request-size: 6MB
 app:
   upload-dir: ${UPLOAD_DIR:uploads}
+  # Pictures in Supabase Storage (needed on Render, whose disk is wiped on restart). Empty: the uploads folder.
+  supabase-url: ${SUPABASE_URL:}
+  supabase-service-key: ${SUPABASE_SERVICE_KEY:}
+  supabase-bucket: ${SUPABASE_BUCKET:uploads}
   jwt-secret: ${JWT_SECRET:change-me-change-me-change-me-change-me-1234}
+  # the website's address or addresses, comma separated, e.g. https://naqsh.vercel.app,https://naqsh.pk
   cors-origin: ${CORS_ORIGIN:http://localhost:5173}
   ai-enabled: ${AI_ENABLED:false}
   # Cloudflare Workers AI draws the AI pictures. Set these on your machine or server; never commit them.
