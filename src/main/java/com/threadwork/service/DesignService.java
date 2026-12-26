@@ -34,6 +34,7 @@ public class DesignService {
   private final SavedDesignRepository designs;
   private final ProductRepository products;
   private final FileStorageService storage;
+  private final PlanService plans;
   private final ObjectMapper json = new ObjectMapper();
 
   private static boolean shop(AuthUser u) { return u != null && (u.role() == Role.admin || u.role() == Role.staff); }
@@ -69,8 +70,9 @@ public class DesignService {
   }
 
   @Transactional public DesignView create(SaveDesignRequest r, AuthUser u) {
-    if (designs.countByUserId(u.id()) >= MAX_PER_USER)
-      throw new ApiException(HttpStatus.BAD_REQUEST, "You can keep up to " + MAX_PER_USER + " designs. Delete one to save another.");
+    if (!shop(u)) plans.checkCanSaveDesign(u.id());   // free 10, Pro 100
+    else if (designs.countByUserId(u.id()) >= MAX_PER_USER * 10)
+      throw new ApiException(HttpStatus.BAD_REQUEST, "You can keep up to " + MAX_PER_USER * 10 + " designs. Delete one to save another.");
     SavedDesign d = new SavedDesign();
     d.setUserId(u.id());
     d.setOfficial(shop(u));
