@@ -6,6 +6,7 @@ import com.threadwork.model.Role;
 import com.threadwork.model.User;
 import com.threadwork.repository.ProGrantRepository;
 import com.threadwork.repository.SavedDesignRepository;
+import com.threadwork.repository.SettingRepository;
 import com.threadwork.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,7 +25,8 @@ class PlanServiceTest {
   UserRepository users = mock(UserRepository.class);
   SavedDesignRepository designs = mock(SavedDesignRepository.class);
   ProGrantRepository grants = mock(ProGrantRepository.class);
-  PlanService plans = new PlanService(users, designs, grants);
+  SettingRepository settings = mock(SettingRepository.class);
+  PlanService plans = new PlanService(users, designs, grants, settings);
   User u = new User();
 
   @BeforeEach void setUp() {
@@ -87,6 +89,15 @@ class PlanServiceTest {
     u.setProUntil(end);
     plans.grant(UUID.randomUUID(), u.getId(), new GrantRequest(1, null));
     assertThat(Duration.between(end, u.getProUntil()).toDays()).isBetween(27L, 31L);
+  }
+  @Test void priceFallsBackWhenNotSet() {
+    when(settings.findById(any())).thenReturn(Optional.empty());
+    assertThat(plans.info().proPrice()).isEqualTo(599);
+    assertThat(plans.info().freeAi()).isEqualTo(10);
+  }
+  @Test void priceFromTheAdmin() {
+    when(settings.findById("pro_price")).thenReturn(Optional.of(new com.threadwork.model.Setting("pro_price", "799")));
+    assertThat(plans.proPrice()).isEqualTo(799);
   }
   @Test void revokeEndsProNow() {
     u.setProUntil(Instant.now().plus(Duration.ofDays(10)));

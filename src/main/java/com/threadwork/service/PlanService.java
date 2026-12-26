@@ -4,7 +4,9 @@ import com.threadwork.exception.ApiException;
 import com.threadwork.model.ProGrant;
 import com.threadwork.model.Role;
 import com.threadwork.model.User;
+import com.threadwork.model.Setting;
 import com.threadwork.repository.ProGrantRepository;
+import com.threadwork.repository.SettingRepository;
 import com.threadwork.repository.SavedDesignRepository;
 import com.threadwork.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +32,7 @@ public class PlanService {
   private final UserRepository users;
   private final SavedDesignRepository designs;
   private final ProGrantRepository grants;
+  private final SettingRepository settings;
   @Value("${app.free-ai-per-month:10}") private int freeAi;
   @Value("${app.pro-ai-per-month:100}") private int proAi;
   @Value("${app.free-designs:10}") private int freeDesigns;
@@ -49,6 +52,30 @@ public class PlanService {
     User u = user(userId);
     return new PlanView(u.currentPlan(), u.getProUntil(), new Usage(aiUsed(u), aiLimit(u)),
         new Usage((int) designs.countByUserId(u.getId()), designLimit(u)));
+  }
+
+  private String setting(String key, String fallback) { return settings.findById(key).map(Setting::getValue).orElse(fallback); }
+  private void put(String key, String value) {
+    Setting s = settings.findById(key).orElseGet(() -> new Setting(key, ""));
+    s.setValue(value == null ? "" : value.trim());
+    s.setUpdatedAt(Instant.now());
+    settings.save(s);
+  }
+  public int proPrice() {
+    try { return Integer.parseInt(setting("pro_price", "599")); } catch (NumberFormatException e) { return 599; }
+  }
+  /** Public: prices, limits and where to pay, for the Pro page and the upgrade screen. */
+  @Transactional(readOnly = true) public PlansInfo info() {
+    return new PlansInfo(proPrice(), freeAi, proAi, freeDesigns, proDesigns,
+        setting("jazzcash", ""), setting("easypaisa", ""), setting("pay_name", ""));
+  }
+  /** Admin: change the Pro price and the payment details. Customers who already have Pro keep their months. */
+  @Transactional public PlansInfo updateSettings(PlanSettingsRequest r) {
+    put("pro_price", String.valueOf(r.proPrice()));
+    put("jazzcash", r.jazzcash());
+    put("easypaisa", r.easypaisa());
+    put("pay_name", r.payName());
+    return info();
   }
 
   /** Before saving one more design: refuses when the plan's designs are used up (402 on the free plan, to offer Pro). */
