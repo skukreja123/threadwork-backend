@@ -15,5 +15,7 @@ public class MeController {
   private final PlanService plans;
   @GetMapping("/me/plan") public PlanView plan(@AuthenticationPrincipal AuthUser u) { return plans.mine(u.id()); }
   @GetMapping("/plans") public PlansInfo info() { return plans.info(); }
+  /** Before saving or sharing an image: whether it may be clean (no Naqsh mark); counts it on the free plan. */
+  @PostMapping("/me/clean-image") public CleanImage cleanImage(@AuthenticationPrincipal AuthUser u) { return plans.useCleanImage(u.id()); }
   @PutMapping("/admin/plans") public PlansInfo update(@Valid @RequestBody PlanSettingsRequest r) { return plans.updateSettings(r); }
 }

@@ -10,7 +10,9 @@ public final class PlanDtos {
   /** used so far and the most allowed; limit is null when there is no limit. */
   public record Usage(int used, Integer limit) {}
   /** What the signed-in user's plan allows and how much is used: AI pictures this month, designs kept now. */
-  public record PlanView(String plan, @JsonProperty("pro_until") Instant proUntil, Usage ai, Usage designs) {}
+  public record PlanView(String plan, @JsonProperty("pro_until") Instant proUntil, Usage ai, Usage designs, Usage clean) {}
+  /** The answer before saving an image: clean (no mark) or not, and how many clean ones are left (null: no limit). */
+  public record CleanImage(boolean clean, Integer left) {}
   /** Admin: give Pro for some months, from today or from when the current Pro ends. */
   public record GrantRequest(@Min(value = 1, message = "Give at least 1 month") @Max(value = 24, message = "Give at most 24 months at a time") int months,
                              @Size(max = 200, message = "Keep the note under 200 characters") String note) {}
@@ -21,6 +23,7 @@ public final class PlanDtos {
   public record PlansInfo(@JsonProperty("pro_price") int proPrice,
                           @JsonProperty("free_ai") int freeAi, @JsonProperty("pro_ai") int proAi,
                           @JsonProperty("free_designs") int freeDesigns, @JsonProperty("pro_designs") int proDesigns,
+                          @JsonProperty("free_clean_images") int freeCleanImages,
                           String jazzcash, String easypaisa, @JsonProperty("pay_name") String payName) {}
   /** Admin: the Pro price in rupees a month, and the numbers customers send money to (blank to hide one). */
   public record PlanSettingsRequest(
