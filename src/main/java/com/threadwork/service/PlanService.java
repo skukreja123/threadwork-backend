@@ -37,6 +37,7 @@ public class PlanService {
   @Value("${app.pro-ai-per-month:100}") private int proAi;
   @Value("${app.free-designs:10}") private int freeDesigns;
   @Value("${app.pro-designs:100}") private int proDesigns;
+  @Value("${app.free-clean-images:4}") private int freeClean;
 
   /** The month the AI allowance counts, e.g. "2026-12". */
   public static String month() { return YearMonth.now(ZONE).toString(); }
@@ -44,6 +45,8 @@ public class PlanService {
   /** null: no limit. */
   public Integer aiLimit(User u) { return shop(u) ? null : u.isPro() ? proAi : freeAi; }
   public Integer designLimit(User u) { return shop(u) ? null : u.isPro() ? proDesigns : freeDesigns; }
+  /** Clean images (no Naqsh mark) the plan allows in all; null: no limit (Pro, staff). */
+  public Integer cleanLimit(User u) { return shop(u) || u.isPro() ? null : freeClean; }
   public static int aiUsed(User u) { return month().equals(u.getAiMonth()) ? u.getAiUsed() : 0; }
 
   public User user(UUID id) { return users.findById(id).orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Log in first")); }
@@ -51,7 +54,8 @@ public class PlanService {
   @Transactional(readOnly = true) public PlanView mine(UUID userId) {
     User u = user(userId);
     return new PlanView(u.currentPlan(), u.getProUntil(), new Usage(aiUsed(u), aiLimit(u)),
-        new Usage((int) designs.countByUserId(u.getId()), designLimit(u)));
+        new Usage((int) designs.countByUserId(u.getId()), designLimit(u)),
+        new Usage(u.getCleanImages(), cleanLimit(u)));
   }
 
   private String setting(String key, String fallback) { return settings.findById(key).map(Setting::getValue).orElse(fallback); }
@@ -66,7 +70,7 @@ public class PlanService {
   }
   /** Public: prices, limits and where to pay, for the Pro page and the upgrade screen. */
   @Transactional(readOnly = true) public PlansInfo info() {
-    return new PlansInfo(proPrice(), freeAi, proAi, freeDesigns, proDesigns,
+    return new PlansInfo(proPrice(), freeAi, proAi, freeDesigns, proDesigns, freeClean,
         setting("jazzcash", ""), setting("easypaisa", ""), setting("pay_name", ""));
   }
   /** Admin: change the Pro price and the payment details. Customers who already have Pro keep their months. */
@@ -76,6 +80,18 @@ public class PlanService {
     put("easypaisa", r.easypaisa());
     put("pay_name", r.payName());
     return info();
+  }
+
+  /**
+   * Before saving or sharing an image: Pro and staff always get it clean; a free account gets its first few clean
+   * (counted here, atomically), then with the Naqsh mark.
+   */
+  public CleanImage useCleanImage(UUID userId) {
+    User u = user(userId);
+    Integer limit = cleanLimit(u);
+    if (limit == null) return new CleanImage(true, null);
+    if (users.useCleanImage(userId, limit) == 0) return new CleanImage(false, 0);
+    return new CleanImage(true, Math.max(0, limit - u.getCleanImages() - 1));
   }
 
   /** Before saving one more design: refuses when the plan's designs are used up (402 on the free plan, to offer Pro). */

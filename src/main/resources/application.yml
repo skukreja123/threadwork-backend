@@ -30,6 +30,8 @@ app:
   pro-ai-per-month: ${PRO_AI_PER_MONTH:100}
   free-designs: ${FREE_DESIGNS:10}
   pro-designs: ${PRO_DESIGNS:100}
+  # images a free account may save or share without the Naqsh mark, in all
+  free-clean-images: ${FREE_CLEAN_IMAGES:4}
   # Cloudflare Workers AI draws the AI pictures. Set these on your machine or server; never commit them.
   cf-account-id: ${CF_ACCOUNT_ID:}
   cf-api-token: ${CF_API_TOKEN:}

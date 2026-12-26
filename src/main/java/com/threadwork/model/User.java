@@ -16,7 +16,8 @@ public class User {
   @Column(nullable = false) private String plan = "free";
   @Column(name = "ai_used", nullable = false) private int aiUsed;   // AI pictures drawn in ai_month
   @Column(name = "ai_month") private String aiMonth;
-  @Column(name = "pro_until") private Instant proUntil;              // Naqsh Pro until then; empty or past: free
+  @Column(name = "pro_until") private Instant proUntil;
+  @Column(name = "clean_images", nullable = false) private int cleanImages;   // images saved without the mark (free plan)              // Naqsh Pro until then; empty or past: free
   @Column(name = "created_at", insertable = false, updatable = false) private Instant createdAt;
   /** Pro right now: the plan the limits follow. */
   public boolean isPro() { return proUntil != null && proUntil.isAfter(Instant.now()); }

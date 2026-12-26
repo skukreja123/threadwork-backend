@@ -18,6 +18,7 @@ import java.util.Optional;
 import java.util.UUID;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.*;
 
 /** The free plan and Naqsh Pro: limits, the monthly AI allowance, and giving Pro by hand. */
@@ -34,6 +35,7 @@ class PlanServiceTest {
     ReflectionTestUtils.setField(plans, "proAi", 100);
     ReflectionTestUtils.setField(plans, "freeDesigns", 10);
     ReflectionTestUtils.setField(plans, "proDesigns", 100);
+    ReflectionTestUtils.setField(plans, "freeClean", 4);
     u.setId(UUID.randomUUID());
     u.setRole(Role.customer);
     when(users.findById(u.getId())).thenReturn(Optional.of(u));
@@ -98,6 +100,21 @@ class PlanServiceTest {
   @Test void priceFromTheAdmin() {
     when(settings.findById("pro_price")).thenReturn(Optional.of(new com.threadwork.model.Setting("pro_price", "799")));
     assertThat(plans.proPrice()).isEqualTo(799);
+  }
+  @Test void firstFourFreeImagesAreClean() {
+    u.setCleanImages(2);
+    when(users.useCleanImage(u.getId(), 4)).thenReturn(1);
+    assertThat(plans.useCleanImage(u.getId())).isEqualTo(new com.threadwork.dto.PlanDtos.CleanImage(true, 1));
+  }
+  @Test void afterThatFreeImagesGetTheMark() {
+    u.setCleanImages(4);
+    when(users.useCleanImage(u.getId(), 4)).thenReturn(0);
+    assertThat(plans.useCleanImage(u.getId()).clean()).isFalse();
+  }
+  @Test void proImagesAreAlwaysClean() {
+    u.setProUntil(Instant.now().plus(Duration.ofDays(3)));
+    assertThat(plans.useCleanImage(u.getId())).isEqualTo(new com.threadwork.dto.PlanDtos.CleanImage(true, null));
+    verify(users, never()).useCleanImage(any(), anyInt());
   }
   @Test void revokeEndsProNow() {
     u.setProUntil(Instant.now().plus(Duration.ofDays(10)));
