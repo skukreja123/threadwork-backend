@@ -36,6 +36,9 @@ app:
   cf-account-id: ${CF_ACCOUNT_ID:}
   cf-api-token: ${CF_API_TOKEN:}
   cf-image-model: ${CF_IMAGE_MODEL:@cf/black-forest-labs/flux-1-schnell}
+  # for the admin's AI usage bar: Cloudflare's free neurons a day, and about what one picture costs
+  cf-daily-neurons: ${CF_DAILY_NEURONS:10000}
+  cf-neurons-per-picture: ${CF_NEURONS_PER_PICTURE:77}
   # Sign in with Google: the OAuth client ID from Google Cloud (it is not a secret, but keep it in .env with the rest)
   google-client-id: ${GOOGLE_CLIENT_ID:}
   admin-email: ${ADMIN_EMAIL:}

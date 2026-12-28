@@ -17,6 +17,7 @@ public class AiService {
   private final PlanService plans;
   private final CloudflareImageClient images;
   private final FileStorageService files;
+  private final AiUsageService usage;
   @Value("${app.ai-enabled:false}") private boolean enabled;
   /**
    * Draws one AI picture and counts it in this month's allowance (free 10, Pro 100; staff and admins: no limit).
@@ -36,7 +37,9 @@ public class AiService {
           : "You've used your " + limit + " free AI pictures this month. Get Naqsh Pro for more.");
     String url;
     try {
-      url = files.saveBytes(images.draw(prompt.trim() + STYLE), "jpg");
+      byte[] picture = images.draw(prompt.trim() + STYLE);
+      usage.record(); // Cloudflare drew it, so it counts against today's allowance even if saving fails
+      url = files.saveBytes(picture, "jpg");
     } catch (RuntimeException e) {
       users.refundAi(userId, month); // a failed drawing doesn't use up one of the user's pictures
       throw e;
