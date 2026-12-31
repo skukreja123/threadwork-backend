@@ -36,6 +36,9 @@ app:
   cf-account-id: ${CF_ACCOUNT_ID:}
   cf-api-token: ${CF_API_TOKEN:}
   cf-image-model: ${CF_IMAGE_MODEL:@cf/black-forest-labs/flux-1-schnell}
+  # the studio's translator: a text model on the same Cloudflare account, and how many translations each account gets a day
+  cf-text-model: ${CF_TEXT_MODEL:@cf/meta/llama-3.3-70b-instruct-fp8-fast}
+  translate-daily: ${TRANSLATE_DAILY:50}
   # for the admin's AI usage bar: Cloudflare's free neurons a day, and about what one picture costs
   # the Founding 100: how many early sign-ups get their first month of Pro free
   founding-spots: ${FOUNDING_SPOTS:100}
