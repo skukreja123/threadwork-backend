@@ -8,7 +8,7 @@ import java.util.UUID;
 public final class PickDtos {
   private PickDtos() {}
   /** The studio's tabs, in order; the website shows the same list. */
-  public static final String TOPICS = "Smileys|Cute|Flowers|Sporty|Outdoors|Words|Other";
+  public static final String TOPICS = "Urdu|Desi|Smileys|Cute|Flowers|Sporty|Outdoors|Words|Other";
   /** A picture of ours: an upload, or one of the first picks served from /picks. */
   public static final String PICTURE = "^/(uploads/[0-9a-f-]{36}\\.(jpg|png|webp)|picks/[a-z0-9-]+\\.svg)$";
   public record PickRequest(@NotBlank @Size(max = 40) String name,
