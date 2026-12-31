@@ -40,6 +40,8 @@ public class SecurityConfig {
         .requestMatchers(HttpMethod.GET, "/api/picks", "/picks/**").permitAll() // popular picks in the studio
         .requestMatchers(HttpMethod.GET, "/api/plans").permitAll()            // plan prices and limits
         .requestMatchers(HttpMethod.POST, "/api/messages").permitAll()        // contact form
+        .requestMatchers(HttpMethod.POST, "/api/waitlist").permitAll()        // Founding 100 sign-up
+        .requestMatchers(HttpMethod.GET, "/api/waitlist/count").permitAll()   // and its counter
         .requestMatchers("/api/admin/orders/**").hasAnyRole("STAFF", "ADMIN") // staff and admin
         .requestMatchers("/api/admin/**").hasRole("ADMIN")                    // admin only
         .anyRequest().authenticated())                                         // everything else: any logged-in user

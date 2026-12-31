@@ -40,6 +40,8 @@ app:
   cf-text-model: ${CF_TEXT_MODEL:@cf/meta/llama-3.3-70b-instruct-fp8-fast}
   translate-daily: ${TRANSLATE_DAILY:50}
   # for the admin's AI usage bar: Cloudflare's free neurons a day, and about what one picture costs
+  # the Founding 100: how many early sign-ups get their first month of Pro free
+  founding-spots: ${FOUNDING_SPOTS:100}
   cf-daily-neurons: ${CF_DAILY_NEURONS:10000}
   cf-neurons-per-picture: ${CF_NEURONS_PER_PICTURE:77}
   # Sign in with Google: the OAuth client ID from Google Cloud (it is not a secret, but keep it in .env with the rest)
