@@ -28,6 +28,7 @@ import java.util.UUID;
  */
 @Service @RequiredArgsConstructor
 public class PlanService {
+  @org.springframework.beans.factory.annotation.Autowired(required = false) private ShopCache cache;
   public static final ZoneId ZONE = ZoneId.of("Asia/Karachi");
   private final UserRepository users;
   private final SavedDesignRepository designs;
@@ -70,11 +71,12 @@ public class PlanService {
   }
   /** Public: prices, limits and where to pay, for the Pro page and the upgrade screen. */
   @Transactional(readOnly = true) public PlansInfo info() {
-    return new PlansInfo(proPrice(), freeAi, proAi, freeDesigns, proDesigns, freeClean,
-        setting("jazzcash", ""), setting("easypaisa", ""), setting("pay_name", ""));
+    return ShopCache.through(cache, ShopCache.PLANS, () -> new PlansInfo(proPrice(), freeAi, proAi, freeDesigns, proDesigns, freeClean,
+        setting("jazzcash", ""), setting("easypaisa", ""), setting("pay_name", "")));
   }
   /** Admin: change the Pro price and the payment details. Customers who already have Pro keep their months. */
   @Transactional public PlansInfo updateSettings(PlanSettingsRequest r) {
+    ShopCache.clear(cache, ShopCache.PLANS);
     put("pro_price", String.valueOf(r.proPrice()));
     put("jazzcash", r.jazzcash());
     put("easypaisa", r.easypaisa());

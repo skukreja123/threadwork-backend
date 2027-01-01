@@ -36,6 +36,13 @@ public class DesignService {
   private final FileStorageService storage;
   private final PlanService plans;
   private final ObjectMapper json = new ObjectMapper();
+  @org.springframework.beans.factory.annotation.Autowired(required = false) private ShopCache cache;
+  /** What the gallery is built from: published designs (most ordered first) and the products, kept between visits. */
+  private record Published(List<SavedDesign> designs, Map<UUID, Product> products) {}
+  private Published published() {
+    return ShopCache.through(cache, ShopCache.GALLERY, () -> new Published(List.copyOf(designs.findByStatusOrderByUsesDescUpdatedAtDesc("published")), Map.copyOf(productMap())));
+  }
+  private void galleryChanged() { ShopCache.clear(cache, ShopCache.GALLERY); }
 
   private static boolean shop(AuthUser u) { return u != null && (u.role() == Role.admin || u.role() == Role.staff); }
   private static boolean admin(AuthUser u) { return u != null && u.role() == Role.admin; }
@@ -50,8 +57,9 @@ public class DesignService {
 
   /** Public: published designs on products that are in the shop, most ordered first. */
   @Transactional(readOnly = true) public List<DesignView> gallery(String category, UUID productId, AuthUser u) {
-    Map<UUID, Product> ps = productMap();
-    return designs.findByStatusOrderByUsesDescUpdatedAtDesc("published").stream()
+    Published pub = published();
+    Map<UUID, Product> ps = pub.products();
+    return pub.designs().stream()
       .filter(d -> { Product p = ps.get(d.getProductId()); return p != null && p.isActive(); })
       .filter(d -> category == null || category.isBlank() || category.equals(d.getCategory()))
       .filter(d -> productId == null || productId.equals(d.getProductId()))
@@ -80,6 +88,7 @@ public class DesignService {
     return view(designs.save(d), u);
   }
   @Transactional public DesignView update(UUID id, SaveDesignRequest r, AuthUser u) {
+    galleryChanged();
     SavedDesign d = owned(id, u);
     fill(d, r);
     // a customer's change to a design others can see is looked at again before it shows
@@ -87,10 +96,11 @@ public class DesignService {
     if ("rejected".equals(d.getStatus())) d.setStatus("private");
     return view(designs.save(d), u);
   }
-  @Transactional public void delete(UUID id, AuthUser u) { designs.delete(owned(id, u)); }
+  @Transactional public void delete(UUID id, AuthUser u) { galleryChanged(); designs.delete(owned(id, u)); }
 
   /** Customers ask (pending); the shop's own staff and admins publish straight away. */
   @Transactional public DesignView publish(UUID id, PublishRequest r, AuthUser u) {
+    galleryChanged();
     SavedDesign d = owned(id, u);
     d.setCategory(r.category());
     d.setStatus(shop(u) ? "published" : "pending");
@@ -105,6 +115,7 @@ public class DesignService {
   }
   /** Takes a design out of the gallery (back to private), by its owner. */
   @Transactional public DesignView unpublish(UUID id, AuthUser u) {
+    galleryChanged();
     SavedDesign d = owned(id, u);
     d.setStatus("private");
     return view(designs.save(d), u);
@@ -118,6 +129,7 @@ public class DesignService {
     return list.stream().map(d -> DesignView.from(d, ps.get(d.getProductId()), u.id())).toList();
   }
   @Transactional public DesignView review(UUID id, ReviewRequest r, AuthUser u) {
+    galleryChanged();
     SavedDesign d = find(id);
     if (r.status() != null) d.setStatus(r.status());
     if (r.name() != null && !r.name().isBlank()) d.setName(r.name().trim());
@@ -131,10 +143,10 @@ public class DesignService {
    * Deletes any design for good (admin). Orders placed from it keep their own copies of the pictures;
    * their link to the design is cleared by the database (ON DELETE SET NULL).
    */
-  @Transactional public void remove(UUID id) { designs.delete(find(id)); }
+  @Transactional public void remove(UUID id) { galleryChanged(); designs.delete(find(id)); }
 
   /** Counts an order placed from a published design (the gallery's "most ordered"). */
-  public void countUse(UUID id) { if (id != null) designs.countUse(id); }
+  public void countUse(UUID id) { if (id != null) { designs.countUse(id); galleryChanged(); } } // the order changes
 
   private void fill(SavedDesign d, SaveDesignRequest r) {
     Product p = products.findById(r.productId()).orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "This product is not available"));
