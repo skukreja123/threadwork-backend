@@ -4,6 +4,7 @@ import com.threadwork.exception.ApiException;
 import com.threadwork.model.Pick;
 import com.threadwork.repository.PickRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,25 +14,29 @@ import java.util.UUID;
 @Service @RequiredArgsConstructor
 public class PickService {
   private final PickRepository picks;
+  @Autowired(required = false) private ShopCache cache;
   @Transactional(readOnly = true) public List<PickView> shown() {
-    return picks.findByActiveTrueOrderByPositionAscCreatedAtAsc().stream().map(PickView::from).toList();
+    return ShopCache.through(cache, ShopCache.PICKS, () -> picks.findByActiveTrueOrderByPositionAscCreatedAtAsc().stream().map(PickView::from).toList());
   }
   @Transactional(readOnly = true) public List<PickView> all() {
     return picks.findAllByOrderByPositionAscCreatedAtAsc().stream().map(PickView::from).toList();
   }
   @Transactional public PickView create(PickRequest r) {
+    changed();
     Pick p = new Pick();
     fill(p, r);
     p.setPosition(picks.maxPosition() + 10); // new picks go last
     return PickView.from(picks.save(p));
   }
   @Transactional public PickView update(UUID id, PickRequest r) {
+    changed();
     Pick p = find(id);
     fill(p, r);
     return PickView.from(picks.save(p));
   }
   /** Swaps a pick with its neighbour in the same topic. */
   @Transactional public List<PickView> move(UUID id, int by) {
+    changed();
     Pick p = find(id);
     List<Pick> same = picks.findAllByOrderByPositionAscCreatedAtAsc().stream().filter(x -> x.getTopic().equals(p.getTopic())).toList();
     int i = same.indexOf(p), j = i + by;
@@ -44,7 +49,8 @@ public class PickService {
     }
     return all();
   }
-  @Transactional public void delete(UUID id) { picks.delete(find(id)); }
+  @Transactional public void delete(UUID id) { changed(); picks.delete(find(id)); }
+  private void changed() { ShopCache.clear(cache, ShopCache.PICKS); }
   private void fill(Pick p, PickRequest r) {
     p.setName(r.name().trim());
     p.setTopic(r.topic());
