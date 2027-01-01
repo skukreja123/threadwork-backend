@@ -44,6 +44,29 @@ public class TranslateService {
       Map.entry("it", "Italian"),
       Map.entry("pt", "Portuguese"));
   /** languages written in Latin letters, where a name can rightly come back as typed */
+  /**
+   * Common names with one settled Urdu spelling. The model sometimes spells these letter by letter (آئشہ for Ayesha);
+   * people expect the written form (عائشہ), so the settled one always comes first.
+   */
+  static final Map<String, String> UR_NAMES = Map.ofEntries(
+      Map.entry("ayesha", "عائشہ"), Map.entry("aisha", "عائشہ"), Map.entry("ayisha", "عائشہ"),
+      Map.entry("fatima", "فاطمہ"), Map.entry("fatimah", "فاطمہ"), Map.entry("zainab", "زینب"),
+      Map.entry("zaynab", "زینب"), Map.entry("khadija", "خدیجہ"), Map.entry("khadijah", "خدیجہ"),
+      Map.entry("maryam", "مریم"), Map.entry("mariam", "مریم"), Map.entry("hafsa", "حفصہ"),
+      Map.entry("rabia", "رابعہ"), Map.entry("amna", "آمنہ"), Map.entry("sara", "سارہ"), Map.entry("sarah", "سارہ"),
+      Map.entry("sana", "ثنا"), Map.entry("hina", "حنا"), Map.entry("hira", "حرا"), Map.entry("noor", "نور"),
+      Map.entry("saima", "صائمہ"), Map.entry("samina", "ثمینہ"), Map.entry("sadia", "سعدیہ"), Map.entry("nadia", "نادیہ"),
+      Map.entry("javeria", "جویریہ"), Map.entry("alishba", "علیشبہ"), Map.entry("mahnoor", "ماہ نور"),
+      Map.entry("muhammad", "محمد"), Map.entry("mohammad", "محمد"), Map.entry("mohammed", "محمد"),
+      Map.entry("ahmed", "احمد"), Map.entry("ahmad", "احمد"), Map.entry("ali", "علی"), Map.entry("hassan", "حسن"),
+      Map.entry("hasan", "حسن"), Map.entry("hussain", "حسین"), Map.entry("husain", "حسین"), Map.entry("usman", "عثمان"),
+      Map.entry("osman", "عثمان"), Map.entry("umar", "عمر"), Map.entry("omar", "عمر"), Map.entry("bilal", "بلال"),
+      Map.entry("hamza", "حمزہ"), Map.entry("abdullah", "عبداللہ"), Map.entry("ibrahim", "ابراہیم"),
+      Map.entry("yusuf", "یوسف"), Map.entry("yousuf", "یوسف"), Map.entry("imran", "عمران"), Map.entry("faisal", "فیصل"),
+      Map.entry("asad", "اسد"), Map.entry("saad", "سعد"), Map.entry("zain", "زین"), Map.entry("haris", "حارث"),
+      Map.entry("talha", "طلحہ"), Map.entry("saim", "صائم"), Map.entry("rehan", "ریحان"), Map.entry("sahil", "ساحل"),
+      Map.entry("kashif", "کاشف"), Map.entry("waqas", "وقاص"), Map.entry("danish", "دانش"));
+
   static final java.util.Set<String> LATIN = java.util.Set.of("tr", "es", "fr", "de", "it", "pt");
   private static final String SYSTEM = "You write short text for custom T-shirts in other languages. Spelling must be correct and natural "
       + "for a native reader. Reply with JSON only, no other words: {\"options\":[{\"text\":\"...\",\"back\":\"...\"}]}";
@@ -63,10 +86,22 @@ public class TranslateService {
     int left = use(userId);
     String ask = "name".equals(mode)
         ? "Write the name \"" + clean + "\" in " + lang + ", spelled the way it sounds (transliteration, not translation). "
-          + "Give up to 3 common spellings, the most common first. For each, \"back\" is the name in English letters."
+          + "Many names already have a settled written form in this script, above all Muslim, Arabic, Persian and South Asian "
+          + "names in Urdu, Arabic, Persian, Punjabi, Sindhi and Pashto: use that form exactly as people write it, with its "
+          + "own letters (ع, ح, ص, ث, ط), not a letter-by-letter spelling of the sound. For example, in Urdu: Ayesha is عائشہ, "
+          + "Fatima is فاطمہ, Muhammad is محمد, Usman is عثمان, Khadija is خدیجہ. "
+          + "Give up to 3 spellings people really use, the most common first; if only one is right, give one. "
+          + "For each, \"back\" is the name in English letters."
         : "Translate \"" + clean + "\" into " + lang + " for a T-shirt: short, natural and correct. "
           + "Give up to 3 options, the best first. For each, \"back\" is a literal English translation of that option.";
     List<Option> options = parse(ai.ask(SYSTEM, ask), clean, LATIN.contains(to));
+    String known = "name".equals(mode) && "ur".equals(to) ? UR_NAMES.get(clean.toLowerCase(java.util.Locale.ROOT)) : null;
+    if (known != null) { // the settled spelling first, whatever the model said
+      List<Option> fixed = new ArrayList<>();
+      fixed.add(new Option(known, clean.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + clean.substring(1)));
+      for (Option o : options) if (!o.text().equals(known) && fixed.size() < 3) fixed.add(o);
+      options = fixed;
+    }
     if (options.isEmpty()) throw new ApiException(HttpStatus.BAD_GATEWAY, "The translator couldn't do that one. Try different words.");
     return new TranslateResult(options, left);
   }
