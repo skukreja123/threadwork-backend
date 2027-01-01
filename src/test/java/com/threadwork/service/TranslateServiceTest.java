@@ -37,6 +37,16 @@ class TranslateServiceTest {
     verify(ai).ask(anyString(), contains("\"Ali\" in Urdu"));
   }
 
+  @Test void aCommonNameGetsItsSettledUrduSpellingFirst() {
+    // the model spelled Ayesha letter by letter; the written form comes first, the model's others after it
+    when(ai.ask(anyString(), contains("settled written form"))).thenReturn(
+        "{\"options\":[{\"text\":\"آئشہ\",\"back\":\"Ayesha\"},{\"text\":\"عائشہ\",\"back\":\"Ayesha\"},"
+            + "{\"text\":\"آیشہ\",\"back\":\"Ayesha\"}]}");
+    assertThat(svc.translate(me, "ayesha", "ur", "name").options()).extracting(Option::text)
+        .containsExactly("عائشہ", "آئشہ", "آیشہ");
+    verify(ai).ask(anyString(), contains("Ayesha is عائشہ"));
+  }
+
   @Test void aPhraseIsTranslatedWithWhatItReadsAs() {
     when(ai.ask(anyString(), contains("Translate \"Peace\" into Urdu"))).thenReturn(
         "{\"options\":[{\"text\":\"سکون\",\"back\":\"Peace, calm\"}]}");
